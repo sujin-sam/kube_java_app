@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kube-downstream-app-deployment
+  labels:
+    app: kube-downstream-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kube-downstream-app
+  template:
+    metadata:
+      labels:
+        app: kube-downstream-app
+    spec:
+      containers:
+        - name: kube-downstream-app
+          image: downstream_java_app:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POSTGRES_URL
+              value: jdbc:postgresql://postgres:5432/trade
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_PWD
+              value: sujin
+          ports:
+            - containerPort: 8200
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kube-downstream-app-service
+spec:
+  selector:
+    app: kube-downstream-app
+  ports:
+    - protocol: TCP
+      port: 9200
+      targetPort: 8200
+  type: LoadBalancer
+
+#apiVersion: v1
+#kind: Service
+#metadata:
+#  name: kube-downstream-app-service
+#spec:
+#  selector:
+#    app: kube-downstream-app
+#  ports:
+#    - protocol: TCP
+#      port: 80  # The port the Service will listen on inside the cluster
+#      targetPort: 8200 # The port on the Pod that the Service will forward traffic to
+#      nodePort: 30007 # (Optional) The specific port on the node to expose the Service on (30000-32767)
+#  type: NodePort
